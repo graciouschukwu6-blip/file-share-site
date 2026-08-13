@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">🛡️ Admin Dashboard</div>
+    <a href="/admin/logout" class="btn btn-outline btn-sm">Logout</a>
+  </nav>
+
+  <div class="container">
+    <!-- Upload Section -->
+    <div class="upload-section">
+      <h2>Upload Files</h2>
+      <form action="/admin/upload" method="POST" enctype="multipart/form-data" class="upload-form">
+        <div class="upload-area" id="dropZone">
+          <div class="upload-icon">📤</div>
+          <p>Drag & drop files here or click to browse</p>
+          <input type="file" name="files" id="fileInput" multiple>
+          <small>Max 100MB per file • Up to 10 files at once</small>
+        </div>
+        <div id="fileList" class="file-list-preview"></div>
+        <button type="submit" class="btn btn-primary" id="uploadBtn" disabled>Upload Files</button>
+      </form>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="success-msg"><%= success %></div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="error-msg"><%= error %></div>
+    <% } %>
+
+    <!-- Change Visitor Password Section -->
+    <div class="settings-section">
+      <h2>⚙️ Settings</h2>
+      <div class="settings-card">
+        <h3>Change Visitor Password</h3>
+        <p class="settings-description">Current visitor password: <code><%= config.visitorPassword %></code></p>
+        <form action="/admin/change-visitor-password" method="POST" class="settings-form">
+          <div class="input-row">
+            <input type="text" name="newVisitorPassword" placeholder="Enter new visitor password" required>
+          <button type="submit" class="btn btn-primary">Update</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="settings-card" style="margin-top: 16px;">
+        <h3>Change Admin Password</h3>
+        <form action="/admin/change-admin-password" method="POST" class="settings-form">
+          <div class="input-row" style="margin-bottom: 12px;">
+            <input type="password" name="currentAdminPassword" placeholder="Current admin password" required>
+          </div>
+          <div class="input-row">
+            <input type="password" name="newAdminPassword" placeholder="New admin password" required>
+            <button type="submit" class="btn btn-primary">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Existing Files -->
+    <h2>Uploaded Files (<%= files.length %>)</h2>
+    
+    <% if (files.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>No files uploaded yet. Use the form above to add files.</p>
+      </div>
+    <% } else { %>
+      <div class="file-grid">
+        <% files.forEach(file => { %>
+          <div class="file-card">
+            <div class="file-info">
+              <div class="file-icon"><%= getFileIcon(file.displayName) %></div>
+              <div class="file-details">
+                <h3 class="file-name" title="<%= file.displayName %>"><%= file.displayName %></h3>
+                <span class="file-meta"><%= file.size %> • <%= file.uploadDate %></span>
+              </div>
+            </div>
+            <div class="file-actions">
+              <a href="/download/<%= file.filename %>" class="btn btn-download btn-sm">⬇</a>
+              <form action="/admin/delete/<%= file.filename %>" method="POST" style="display:inline" 
+                    onsubmit="return confirm('Delete this file?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    // Click to browse
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    // Drag and drop
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      fileInput.files = e.dataTransfer.files;
+      updateFileList();
+    });
+
+    // File selection
+    fileInput.addEventListener('change', updateFileList);
+
+    function updateFileList() {
+      fileList.innerHTML = '';
+      const files = fileInput.files;
+      if (files.length > 0) {
+        uploadBtn.disabled = false;
+        for (let file of files) {
+          const div = document.createElement('div');
+          div.className = 'file-preview-item';
+          div.textContent = `📄 ${file.name} (${formatSize(file.size)})`;
+          fileList.appendChild(div);
+        }
+      } else {
+        uploadBtn.disabled = true;
+      }
+    }
+
+    function formatSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-icon">🛡️</div>
+      <h1>Admin Access</h1>
+      <p>Enter the admin password to manage files.</p>
+      
+      <% if (error) { %>
+        <div class="error-msg"><%= error %></div>
+      <% } %>
+      
+      <form action="/admin/login" method="POST">
+        <div class="input-group">
+          <input type="password" name="password" placeholder="Admin password" required autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary">Login as Admin</button>
+      </form>
+      
+      <a href="/" class="back-link">← Back to main site</a>
+    </div>
+  </div>
+</body>
+</html>

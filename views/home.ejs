@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Share - Home</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📁 File Share</div>
+    <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+  </nav>
+
+  <div class="container">
+    <h1>Available Files</h1>
+    <p class="subtitle">Click the download button to save a file.</p>
+
+    <% if (files.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>No files have been uploaded yet.</p>
+      </div>
+    <% } else { %>
+      <div class="file-grid">
+        <% files.forEach(file => { %>
+          <div class="file-card">
+            <div class="file-info">
+              <div class="file-icon"><%= getFileIcon(file.displayName) %></div>
+              <div class="file-details">
+                <h3 class="file-name" title="<%= file.displayName %>"><%= file.displayName %></h3>
+                <span class="file-meta"><%= file.size %> • <%= file.uploadDate %></span>
+              </div>
+            </div>
+            <a href="/download/<%= file.filename %>" class="btn btn-download">⬇ Download</a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    // File icon helper (also defined server-side via EJS locals)
+  </script>
+</body>
+</html>
